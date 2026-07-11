@@ -13,35 +13,6 @@ enum UrgencyColor: String {
     case red
 }
 
-enum FocusCountdownSound: String, CaseIterable, Identifiable {
-    case frog
-    case butterfly
-
-    static let storageKey = "focusCountdownSoundChoice"
-    static let defaultSound = FocusCountdownSound.frog
-    static let enabledKey = "focusCountdownSoundEnabled"
-    static let alertWindow: TimeInterval = 180
-
-    var id: String { rawValue }
-
-    var displayName: String {
-        switch self {
-        case .frog: return "Frog"
-        case .butterfly: return "Butterfly"
-        }
-    }
-
-    // Both currently map to macOS's built-in "Frog" system sound —
-    // there's no stock "Butterfly" sound; swap this in once a real one is sourced.
-    var systemSoundName: NSSound.Name {
-        NSSound.Name("Frog")
-    }
-
-    func play() {
-        NSSound(named: systemSoundName)?.play()
-    }
-}
-
 @MainActor
 final class FocusCountdownService: ObservableObject {
     @Published private(set) var nextEvent: MeetingEvent?
@@ -144,10 +115,7 @@ final class FocusCountdownService: ObservableObject {
     }
 
     private func checkSoundAlert() {
-        let enabled = UserDefaults.standard.object(forKey: FocusCountdownSound.enabledKey) == nil ||
-            UserDefaults.standard.bool(forKey: FocusCountdownSound.enabledKey)
-
-        guard enabled, remaining > 0, remaining <= FocusCountdownSound.alertWindow else {
+        guard remaining > 0 else {
             lastSoundSecond = nil
             return
         }
@@ -156,9 +124,7 @@ final class FocusCountdownService: ObservableObject {
         guard currentSecond != lastSoundSecond else { return }
         lastSoundSecond = currentSecond
 
-        let choice = UserDefaults.standard.string(forKey: FocusCountdownSound.storageKey)
-            .flatMap(FocusCountdownSound.init(rawValue:)) ?? FocusCountdownSound.defaultSound
-        choice.play()
+        NSSound(named: NSSound.Name("Frog"))?.play()
     }
 
     private func checkAutoJoin(now: Date) {
