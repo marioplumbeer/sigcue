@@ -13,6 +13,19 @@ enum UrgencyColor: String {
     case red
 }
 
+protocol AlertSoundPlaying {
+    func play()
+}
+
+final class FrogAlertSound: AlertSoundPlaying {
+    private let sound = NSSound(named: NSSound.Name("Frog"))
+
+    func play() {
+        sound?.stop()
+        sound?.play()
+    }
+}
+
 @MainActor
 final class FocusCountdownService: ObservableObject {
     @Published private(set) var nextEvent: MeetingEvent?
@@ -25,12 +38,15 @@ final class FocusCountdownService: ObservableObject {
     @Published private(set) var hasAutoJoined: Bool = false
 
     private let calendarService: any CalendarServiceProtocol
+    private let alertSound: any AlertSoundPlaying
     private var timer: Timer?
     private var trackedKey: String?
     private var startTime: Date = Date()
+    private var lastSoundSecond: Int?
 
-    init(calendarService: any CalendarServiceProtocol) {
+    init(calendarService: any CalendarServiceProtocol, alertSound: any AlertSoundPlaying = FrogAlertSound()) {
         self.calendarService = calendarService
+        self.alertSound = alertSound
     }
 
     /// Fraction of the free-time gap that has elapsed, 0 → 1.
@@ -89,6 +105,7 @@ final class FocusCountdownService: ObservableObject {
         let key = target.map { "\($0.id)|\(isOngoing)" }
         if key != trackedKey {
             trackedKey = key
+            lastSoundSecond = nil
             if let target {
                 if isOngoing {
                     initialRemaining = target.endDate.timeIntervalSince(target.startDate)
@@ -109,6 +126,20 @@ final class FocusCountdownService: ObservableObject {
 
         checkAutoJoin(now: now)
         updateUrgency()
+        checkSoundAlert()
+    }
+
+    private func checkSoundAlert() {
+        guard urgencyColor == .red, remaining > 0 else {
+            lastSoundSecond = nil
+            return
+        }
+
+        let currentSecond = Int(remaining.rounded(.up))
+        guard currentSecond != lastSoundSecond else { return }
+        lastSoundSecond = currentSecond
+
+        alertSound.play()
     }
 
     private func checkAutoJoin(now: Date) {
