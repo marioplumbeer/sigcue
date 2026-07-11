@@ -26,6 +26,7 @@
 		T2000004 /* ClampedExtensionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = T1000004 /* ClampedExtensionTests.swift */; };
 		T2000005 /* MeetingMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = T1000005 /* MeetingMonitorTests.swift */; };
 		T2000006 /* MeetingMonitorPreviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = T1000006 /* MeetingMonitorPreviewTests.swift */; };
+		T2000007 /* FocusCountdownSoundAlertTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = T1000007 /* FocusCountdownSoundAlertTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -61,6 +62,7 @@
 		T1000004 /* ClampedExtensionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClampedExtensionTests.swift; sourceTree = "<group>"; };
 		T1000005 /* MeetingMonitorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingMonitorTests.swift; sourceTree = "<group>"; };
 		T1000006 /* MeetingMonitorPreviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingMonitorPreviewTests.swift; sourceTree = "<group>"; };
+		T1000007 /* FocusCountdownSoundAlertTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusCountdownSoundAlertTests.swift; sourceTree = "<group>"; };
 		T3000001 /* sigcuetests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = sigcuetests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -163,6 +165,7 @@
 				T1000004 /* ClampedExtensionTests.swift */,
 				T1000005 /* MeetingMonitorTests.swift */,
 				T1000006 /* MeetingMonitorPreviewTests.swift */,
+				T1000007 /* FocusCountdownSoundAlertTests.swift */,
 			);
 			path = sigcuetests;
 			sourceTree = "<group>";
@@ -274,6 +277,7 @@
 				T2000004 /* ClampedExtensionTests.swift in Sources */,
 				T2000005 /* MeetingMonitorTests.swift in Sources */,
 				T2000006 /* MeetingMonitorPreviewTests.swift in Sources */,
+				T2000007 /* FocusCountdownSoundAlertTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -13,6 +13,19 @@ enum UrgencyColor: String {
     case red
 }
 
+protocol AlertSoundPlaying {
+    func play()
+}
+
+final class FrogAlertSound: AlertSoundPlaying {
+    private let sound = NSSound(named: NSSound.Name("Frog"))
+
+    func play() {
+        sound?.stop()
+        sound?.play()
+    }
+}
+
 @MainActor
 final class FocusCountdownService: ObservableObject {
     @Published private(set) var nextEvent: MeetingEvent?
@@ -25,13 +38,15 @@ final class FocusCountdownService: ObservableObject {
     @Published private(set) var hasAutoJoined: Bool = false
 
     private let calendarService: any CalendarServiceProtocol
+    private let alertSound: any AlertSoundPlaying
     private var timer: Timer?
     private var trackedKey: String?
     private var startTime: Date = Date()
     private var lastSoundSecond: Int?
 
-    init(calendarService: any CalendarServiceProtocol) {
+    init(calendarService: any CalendarServiceProtocol, alertSound: any AlertSoundPlaying = FrogAlertSound()) {
         self.calendarService = calendarService
+        self.alertSound = alertSound
     }
 
     /// Fraction of the free-time gap that has elapsed, 0 → 1.
@@ -115,7 +130,7 @@ final class FocusCountdownService: ObservableObject {
     }
 
     private func checkSoundAlert() {
-        guard remaining > 0 else {
+        guard urgencyColor == .red, remaining > 0 else {
             lastSoundSecond = nil
             return
         }
@@ -124,7 +139,7 @@ final class FocusCountdownService: ObservableObject {
         guard currentSecond != lastSoundSecond else { return }
         lastSoundSecond = currentSecond
 
-        NSSound(named: NSSound.Name("Frog"))?.play()
+        alertSound.play()
     }
 
     private func checkAutoJoin(now: Date) {
