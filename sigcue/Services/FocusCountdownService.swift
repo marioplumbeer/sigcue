@@ -13,6 +13,35 @@ enum UrgencyColor: String {
     case red
 }
 
+enum FocusCountdownSound: String, CaseIterable, Identifiable {
+    case frog
+    case butterfly
+
+    static let storageKey = "focusCountdownSoundChoice"
+    static let defaultSound = FocusCountdownSound.frog
+    static let enabledKey = "focusCountdownSoundEnabled"
+    static let alertWindow: TimeInterval = 180
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .frog: return "Frog"
+        case .butterfly: return "Butterfly"
+        }
+    }
+
+    // Both currently map to macOS's built-in "Frog" system sound —
+    // there's no stock "Butterfly" sound; swap this in once a real one is sourced.
+    var systemSoundName: NSSound.Name {
+        NSSound.Name("Frog")
+    }
+
+    func play() {
+        NSSound(named: systemSoundName)?.play()
+    }
+}
+
 @MainActor
 final class FocusCountdownService: ObservableObject {
     @Published private(set) var nextEvent: MeetingEvent?
@@ -28,6 +57,7 @@ final class FocusCountdownService: ObservableObject {
     private var timer: Timer?
     private var trackedKey: String?
     private var startTime: Date = Date()
+    private var lastSoundSecond: Int?
 
     init(calendarService: any CalendarServiceProtocol) {
         self.calendarService = calendarService
@@ -89,6 +119,7 @@ final class FocusCountdownService: ObservableObject {
         let key = target.map { "\($0.id)|\(isOngoing)" }
         if key != trackedKey {
             trackedKey = key
+            lastSoundSecond = nil
             if let target {
                 if isOngoing {
                     initialRemaining = target.endDate.timeIntervalSince(target.startDate)
@@ -109,6 +140,25 @@ final class FocusCountdownService: ObservableObject {
 
         checkAutoJoin(now: now)
         updateUrgency()
+        checkSoundAlert()
+    }
+
+    private func checkSoundAlert() {
+        let enabled = UserDefaults.standard.object(forKey: FocusCountdownSound.enabledKey) == nil ||
+            UserDefaults.standard.bool(forKey: FocusCountdownSound.enabledKey)
+
+        guard enabled, remaining > 0, remaining <= FocusCountdownSound.alertWindow else {
+            lastSoundSecond = nil
+            return
+        }
+
+        let currentSecond = Int(remaining.rounded(.up))
+        guard currentSecond != lastSoundSecond else { return }
+        lastSoundSecond = currentSecond
+
+        let choice = UserDefaults.standard.string(forKey: FocusCountdownSound.storageKey)
+            .flatMap(FocusCountdownSound.init(rawValue:)) ?? FocusCountdownSound.defaultSound
+        choice.play()
     }
 
     private func checkAutoJoin(now: Date) {

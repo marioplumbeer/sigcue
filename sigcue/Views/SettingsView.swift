@@ -15,6 +15,8 @@ struct SettingsView: View {
     @AppStorage(FocusCountdownLayout.storageKey) private var focusCountdownLayout: String = FocusCountdownLayout.defaultLayout.rawValue
     @AppStorage("focusCountdownOpacity") private var focusCountdownOpacity: Double = 0.2
     @AppStorage("breathingSpeed") private var breathingSpeed: Int = 60
+    @AppStorage(FocusCountdownSound.enabledKey) private var focusCountdownSoundEnabled: Bool = true
+    @AppStorage(FocusCountdownSound.storageKey) private var focusCountdownSoundChoice: String = FocusCountdownSound.defaultSound.rawValue
     @ObservedObject var calendarService: CalendarService
     @ObservedObject var meetingMonitor: MeetingMonitor
 
@@ -379,6 +381,51 @@ struct SettingsView: View {
                 }
             }
             .disabled(!focusCountdownEnabled)
+
+            Divider()
+
+            Text("Countdown Sound")
+                .font(.headline)
+
+            Toggle("Play a sound every second in the final 3 minutes", isOn: $focusCountdownSoundEnabled)
+                .disabled(!focusCountdownEnabled)
+
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 12)], spacing: 12) {
+                ForEach(FocusCountdownSound.allCases) { sound in
+                    Button {
+                        focusCountdownSoundChoice = sound.rawValue
+                    } label: {
+                        VStack(spacing: 6) {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(Color.secondary.opacity(0.12))
+                                .frame(height: 50)
+                                .overlay(
+                                    Image(systemName: sound == .frog ? "leaf.fill" : "sparkles")
+                                        .font(.system(size: 20))
+                                        .foregroundColor(.secondary)
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .stroke(focusCountdownSoundChoice == sound.rawValue ? Color.accentColor : Color.clear, lineWidth: 3)
+                                )
+                            Text(sound.displayName)
+                                .font(.caption)
+                                .foregroundColor(focusCountdownSoundChoice == sound.rawValue ? .accentColor : .secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .disabled(!focusCountdownEnabled || !focusCountdownSoundEnabled)
+
+            HStack {
+                Spacer()
+                Button("Preview sound") {
+                    let choice = FocusCountdownSound(rawValue: focusCountdownSoundChoice) ?? .defaultSound
+                    choice.play()
+                }
+                .disabled(!focusCountdownEnabled || !focusCountdownSoundEnabled)
+            }
 
             Spacer()
 
