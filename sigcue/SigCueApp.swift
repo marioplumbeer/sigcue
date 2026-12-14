@@ -10,6 +10,7 @@ struct SigCueApp: App {
 
     init() {
         let calendar = CalendarService()
+        calendar.startMonitoringIfAuthorized()
         let monitor = MeetingMonitor(calendarService: calendar)
         let coordinator = OverlayCoordinator(monitor: monitor)
         let focusCountdown = FocusCountdownCoordinator(calendarService: calendar)
