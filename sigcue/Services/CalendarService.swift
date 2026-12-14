@@ -55,7 +55,25 @@ final class CalendarService: ObservableObject, CalendarServiceProtocol {
         startAutoRefresh()
     }
 
+    /// Begins fetching right away when calendar access was already granted,
+    /// so events (and refreshes) don't wait for the menu bar popover to open.
+    func startMonitoringIfAuthorized() {
+        let status = EKEventStore.authorizationStatus(for: .event)
+        let hasAccess: Bool
+        if #available(macOS 14.0, *) {
+            hasAccess = status == .fullAccess
+        } else {
+            hasAccess = status == .authorized
+        }
+        guard hasAccess else { return }
+        startMonitoring()
+    }
+
     func fetchEvents() {
+        // Ask the calendar sources (Outlook, Google, iCloud) to pull server
+        // changes; EKEventStoreChanged re-triggers a fetch when they arrive.
+        eventStore.refreshSourcesIfNecessary()
+
         let now = Date()
         let endOfDay = Calendar.current.date(bySettingHour: 23, minute: 59, second: 59, of: now)!
 
